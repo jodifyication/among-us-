@@ -1,0 +1,30 @@
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#05060f;font-family:"Trebuchet MS",system-ui,sans-serif;color:#fff}canvas{position:fixed;inset:0}
+.panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#0d1430ee;border:3px solid #6c8cff;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:10px;min-width:300px;max-width:92vw;max-height:92vh;overflow:auto;text-align:center;z-index:5}
+.hide{display:none!important}.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+h1{margin:0;font-size:40px;letter-spacing:3px;color:#ff4d4d;text-shadow:0 0 18px #f00;animation:p 2s infinite alternate}@keyframes p{to{transform:scale(1.06)}}
+button,input,select{font:inherit;padding:10px;border-radius:10px;border:0}button{background:#3d5afe;color:#fff;cursor:pointer;font-weight:700}button:hover{filter:brightness(1.2)}button:disabled{opacity:.35;cursor:default}
+#cols{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}#cols b{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid #fff}
+#lobby{left:20px;top:20px;transform:none}#pl div{text-align:left;padding:3px 0}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:3}#hud>*{pointer-events:auto}
+#bar{position:absolute;top:10px;left:10px;width:260px;height:20px;background:#222;border-radius:10px;overflow:hidden;border:2px solid #fff}#prog{display:block;height:100%;background:#3f3;width:0;transition:width .3s}
+#role{position:absolute;top:40px;left:10px;font-weight:800;font-size:20px}#tl{position:absolute;top:72px;left:10px;font-size:14px;background:#0009;padding:8px 12px;border-radius:8px;text-align:left}
+#alert{position:absolute;top:10px;left:50%;transform:translateX(-50%);color:#f44;font-size:28px;font-weight:900;animation:p .5s infinite alternate}
+#btns{position:absolute;right:14px;bottom:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}#btns button{width:84px;height:84px;border-radius:50%;font-size:12px}#bK{background:#d11}#bR{background:#e90}
+.wr{display:flex;flex-direction:column;gap:8px;margin:0 20px}.wr button{width:60px;height:34px}
+.track{width:360px;height:60px;background:#444;position:relative;border-radius:8px}.card{position:absolute;width:60px;height:40px;top:10px;left:0;background:#2e7;border-radius:6px;cursor:grab;touch-action:none;color:#000;line-height:40px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(3,60px);gap:6px}.grid button{height:60px;background:#334}.grid .lit{background:#ff0}
+.bar{width:300px;height:18px;background:#222;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#3f3}
+#tb{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}#tb p{width:100%;margin:0}#meet{width:420px}#meet button{text-align:left;background:#26325f}
+
+/* v3 UI */
+.panel{background:linear-gradient(#1b2347f2,#0a0f26f2);border:4px solid #8fa8ff;box-shadow:0 0 40px #3d5afe66,inset 0 0 30px #0008;border-radius:22px}
+h1{font-size:44px;line-height:.95;color:#e8f0ff;text-shadow:3px 3px 0 #c51111,0 0 24px #f55;animation:none}
+button{background:linear-gradient(#5b78ff,#2b3fd8);border-bottom:4px solid #1a2a9a;border-radius:12px;transition:transform .1s}button:active{transform:translateY(2px)}
+button.alt{background:linear-gradient(#4a5580,#2c3556);border-bottom-color:#1c2340}#quick{font-size:20px;background:linear-gradient(#3fdc6a,#1a9c40);border-bottom-color:#0d6a28}
+input{background:#e8eeff;color:#111;text-align:center;font-weight:700}
+.th{display:inline-block;background-repeat:no-repeat}#me,#prev{margin:0 auto;animation:bob 1.8s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}
+#cols{display:grid;grid-template-columns:repeat(5,34px);gap:8px;justify-content:center}#cols b{width:34px;height:34px;border-radius:50%;cursor:pointer;border:3px solid #0006}#cols b.on{outline:4px solid #fff}
+#outs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#outs u{display:block;text-decoration:none;background:#0a1030;border:3px solid #34406e;border-radius:14px;padding:4px;cursor:pointer}#outs u.on{border-color:#3fdc6a;background:#12306a}
+#lobby .th,#meet .th{vertical-align:middle;margin-right:6px}
+#bar{height:26px;border:3px solid #9aa;border-radius:6px;background:#1c2a1c}#bar span{position:absolute;inset:0;text-align:center;font:700 12px/20px sans-serif;text-shadow:1px 1px #000}#prog{background:linear-gradient(#5f5,#2a2)}
+#btns button{border:4px solid #0008;border-bottom-width:6px;box-shadow:0 0 18px #0008}

@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Space Deception</title><link rel=stylesheet href=style.css></head><body>
+<canvas id=c></canvas>
+<div id=menu class=panel><h1>SPACE<br>DECEPTION</h1><div id=me></div><input id=name maxlength=10 placeholder="Enter your name"><button id=cust class=alt>Customize</button><button id=quick>Play Online</button>
+<div class=row><button id=create>Create Room</button><button id=join>Join Room</button></div><input id=code maxlength=4 placeholder="ROOM CODE">
+<div class=row><button id=how class=alt>How to Play</button><button id=set class=alt>Settings</button></div></div>
+<div id=custom class="panel hide"><h2>Customize</h2><div id=prev></div><div id=cols></div><div id=outs></div><button id=csave>Done</button></div>
+<div id=lobby class="panel hide"><h2>Room <span id=rc></span></h2><div id=pl></div><p id=cnt></p><button id=start>Start Game</button><small>Walk around while you wait. Need 4–15 players.</small></div>
+<div id=hud class=hide><div id=bar><i id=prog></i><span>TOTAL TASKS COMPLETED</span></div><div id=role></div><div id=tl></div><div id=alert></div>
+<div id=btns><button id=bU>USE<br>E</button><button id=bK>KILL<br>Q</button><button id=bR>REPORT<br>R</button><button id=bV>VENT<br>V</button><button id=bS>SABOTAGE</button></div></div>
+<div id=task class="panel hide"></div><div id=meet class="panel hide"></div><div id=msg class="panel hide"></div><div id=modal class="panel hide"></div>
+<script src=/socket.io/socket.io.js></script><script src=map.js></script><script src=sprites.js></script><script src=multiplayer.js></script><script src=tasks.js></script><script src=game.js></script></body></html>
