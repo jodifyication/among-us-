@@ -1,15 +1,9 @@
-const express=require('express'),http=require('http'),fs=require('fs'),{PNG}=require('pngjs'),{Server}=require('socket.io'),M=require('./map');
-const collision=PNG.sync.read(fs.readFileSync(__dirname+'/collision.png'));
-M.walkable=(x,y,r=5)=>{
-  const samples=[[x-r,y-r],[x+r,y-r],[x-r,y+r],[x+r,y+r],[x,y]];
-  return samples.every(([sx,sy])=>{
-    const px=Math.floor(sx),py=Math.floor(sy);
-    if(px<0||py<0||px>=collision.width||py>=collision.height)return false;
-    return collision.data[(py*collision.width+px)*4]>127;
-  });
-};
-const app=express();app.use(express.static(__dirname));
-const srv=http.createServer(app),io=new Server(srv);
+const express=require('express'),http=require('http'),{Server}=require('socket.io'),M=require('./map');
+const path=require('path'),app=express();app.disable('x-powered-by');
+const PUB=new Set(['index.html','style.css','game.js','multiplayer.js','tasks.js','sprites.js','map.js','map.png','crew.png','extra.png']);
+app.use('/assets',express.static(path.join(__dirname,'assets'),{setHeaders:r=>r.setHeader('Cache-Control','no-cache')}));app.get('/healthz',(q,r)=>r.send('ok'));app.get('/',(q,r)=>r.sendFile(path.join(__dirname,'index.html')));
+app.get('/:f',(q,r,n)=>PUB.has(q.params.f)?r.sendFile(path.join(__dirname,q.params.f),{cacheControl:false,headers:{'Cache-Control':'no-cache'}}):n());
+const srv=http.createServer(app),io=new Server(srv,{cors:{origin:'*'},pingInterval:10000,pingTimeout:25000,transports:['websocket','polling'],perMessageDeflate:{threshold:256}});
 const rooms={},COLORS=['#c51111','#132ed2','#117f2d','#ed54ba','#ef7d0e','#f6f658','#3f474e','#d6e0f0','#6b2fbc','#71491e','#38ffdd','#50ef39','#9b0c5a','#ff8a8a','#8ab4ff'];
 const KR=55,KCD=25,SPD=6;
 const D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),all=r=>Object.values(r.pl),clean=s=>String(s||'').replace(/[^\w ]/g,'').trim().slice(0,10);
@@ -43,13 +37,14 @@ function resolve(r){
   if(r.phase=='meeting'){r.phase='eject';setTimeout(()=>{if(r.phase=='eject'){r.phase='play';all(r).forEach(q=>q.kcd=Date.now()+KCD*1000)}},5000)}}
 function view(r,p){
   const imp=p.role=='imp',ghost=!p.alive,lit=!(r.sab&&r.sab.type=='lights'&&!imp),open=r.phase=='lobby'||r.phase=='meeting'||r.phase=='over';
-  return{phase:r.phase,code:r.code,host:r.host,bodies:r.bodies.filter(b=>ghost||open||D(b,p)<(lit?340:140)),
+  return{phase:r.phase,code:r.code,host:r.host,bodies:r.bodies.filter(b=>ghost||open||D(b,p)<(lit?240:100)),
     sab:r.sab&&{type:r.sab.type,left:r.sab.end?Math.max(0,r.sab.end-Date.now()):0},prog:r.total?r.done/r.total:0,result:r.result,
     meet:r.meet&&{left:Math.max(0,r.meet.end-Date.now()),votes:all(r).filter(q=>q.vote).map(q=>q.id)},
     you:{id:p.id,role:r.phase=='lobby'?null:p.role,alive:p.alive,tasks:p.tasks,done:p.done,kcd:Math.max(0,p.kcd-Date.now()),vote:p.vote,vent:p.vent>=0},
-    players:all(r).filter(q=>q===p||open||ghost||(q.alive&&(q.vent<0||imp)&&D(q,p)<(lit?340:140))).map(q=>({id:q.id,name:q.name,av:q.av,x:q.x,y:q.y,alive:q.alive,vent:q.vent>=0,imp:(imp&&q.role=='imp')||(r.phase=='over'&&q.role=='imp'),on:q.on}))};
+    players:all(r).filter(q=>q===p||open||ghost||(q.alive&&(q.vent<0||imp)&&D(q,p)<(lit?240:100))).map(q=>({id:q.id,name:q.name,av:q.av,x:Math.round(q.x),y:Math.round(q.y),alive:q.alive,vent:q.vent>=0,imp:(imp&&q.role=='imp')||(r.phase=='over'&&q.role=='imp'),on:q.on}))};
 }
 io.on('connection',s=>{
+  let n=0,t0=Date.now();s.use((pk,next)=>{const t=Date.now();if(t-t0>1000){t0=t;n=0}if(++n<=80)next()});s.on('p',(t,cb)=>typeof cb=='function'&&cb());
   const mk=(d,pub)=>{const r=mkRoom(pub);join(s,r,d);if(!s.code)delete rooms[r.code]};
   s.on('create',d=>mk(d||{},false));
   s.on('quick',d=>{const r=Object.values(rooms).find(r=>r.pub&&r.phase=='lobby'&&all(r).length<15);r?join(s,r,d||{}):mk(d||{},true)});
@@ -76,13 +71,14 @@ io.on('connection',s=>{
   s.on('report',()=>{const[r,p]=get(s);if(r&&r.phase=='play'&&p.alive&&p.vent<0&&r.bodies.some(b=>D(b,p)<80))meet(r,p.id,true)});
   s.on('button',()=>{const[r,p]=get(s);if(r&&r.phase=='play'&&p.alive&&!r.sab&&p.mt<1&&D(p,M.button)<75){p.mt++;meet(r,p.id,false)}});
   s.on('vote',v=>{const[r,p]=get(s);if(!r||r.phase!='meeting'||!p.alive||p.vote)return;if(v!='skip'&&!(r.pl[v]&&r.pl[v].alive))return;p.vote=v;
-    if(all(r).filter(q=>q.alive).every(q=>q.vote))resolve(r)});
+    if(all(r).filter(q=>q.alive&&q.on).every(q=>q.vote))resolve(r)});
   s.on('disconnect',()=>{const[r,p]=get(s);if(!r||p.sid!=s.id)return;p.on=0;p.inp={x:0,y:0};
     if(r.phase=='lobby')setTimeout(()=>{if(!p.on&&r.pl[p.id]){delete r.pl[p.id];if(r.host==p.id)r.host=Object.keys(r.pl)[0]||null;if(!r.host)delete rooms[r.code]}},10000)});
 });
 setInterval(()=>{const t=Date.now();for(const r of Object.values(rooms)){
-  if(r.phase=='play'||r.phase=='lobby')for(const p of all(r)){if(p.vent>=0)continue;const nx=p.x+p.inp.x*SPD,ny=p.y+p.inp.y*SPD;if(M.walkable(nx,p.y))p.x=nx;if(M.walkable(p.x,ny))p.y=ny}
+  if(r.phase=='play'||r.phase=='lobby')for(const p of all(r)){if(p.vent>=0)continue;const nx=p.x+p.inp.x*SPD,ny=p.y+p.inp.y*SPD;const OK=p.alive?M.walkable:(x,y)=>x>6&&y>6&&x<M.w-6&&y<M.h-6;if(OK(nx,p.y))p.x=nx;if(OK(p.x,ny))p.y=ny}
   if(r.phase=='play'&&r.sab&&r.sab.end&&t>r.sab.end)end(r,'imp');
   if(r.phase=='meeting'&&t>r.meet.end)resolve(r);
   for(const p of all(r))if(p.on)io.to(p.sid).emit('state',view(r,p))}},50);
-srv.listen(process.env.PORT||3000,()=>console.log('Space Deception on http://localhost:'+(process.env.PORT||3000)));
+setInterval(()=>{const t=Date.now();for(const c in rooms){const r=rooms[c];if(all(r).some(p=>p.on))r.idle=t;else if(t-(r.idle||(r.idle=t))>300000)delete rooms[c]}},30000);
+srv.listen(process.env.PORT||3000,'0.0.0.0',()=>console.log('Space Deception build 8 on http://localhost:'+(process.env.PORT||3000)));
